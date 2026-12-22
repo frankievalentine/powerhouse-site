@@ -143,12 +143,16 @@
       tenergy = Math.min(1, jobs.length / 6);
     }
     function setCore(color) { balls[0].tcolor = color.slice(); }
+    // Stops drawing while the orb is scrolled out of view.
+    let visible = true;
+    function setVisible(v) { if (v && !visible) requestAnimationFrame(frame); visible = v; }
 
     // gsap's elastic.out(1, 0.5), which the app uses when a job's ball appears.
     const elastic = (p) => (p >= 1 ? 1 : 1 + 2 ** (-10 * p) * Math.sin((p - 0.125) * 4 * Math.PI));
     const GROW = 1.4, LEAVE = 1.2;
     const B = new Float32Array(MAX * 4), C = new Float32Array(MAX * 4);
     function frame(now) {
+      if (!visible) return;
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
       const t = ((now - start) / 1000) * speed;
       const k = 1 - Math.exp(-dt * 5);
@@ -188,7 +192,7 @@
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
-    return { setJobs, setCore };
+    return { setJobs, setCore, setVisible };
   }
 
   const orb = createOrb(document.getElementById("orb"), reduced ? 0.15 : 1);
@@ -204,7 +208,6 @@
     triage: { name: "Support triage", hue: 220 },
     marketer: { name: "Product marketer", hue: 300 },
     generalist: { name: "Generalist", hue: 245 },
-    ops: { name: "Ops", hue: 130 },
   };
   const hueCss = (r) => (r.chroma === 0 ? "#b5aea4" : `oklch(0.72 0.15 ${r.hue})`);
 
@@ -298,14 +301,15 @@
   }
 
   // Timing that respects Pause and stops when a newer run starts.
-  let runId = 0, paused = false;
+  // It also holds while the demo is scrolled out of view.
+  let runId = 0, paused = false, away = false;
   const CANCEL = Symbol("cancel");
   function wait(ms, id) {
     return new Promise((resolve, reject) => {
       let left = ms, last = performance.now();
       const tick = setInterval(() => {
         const now = performance.now();
-        if (!paused) left -= now - last;
+        if (!paused && !away) left -= now - last;
         last = now;
         if (id !== runId) { clearInterval(tick); reject(CANCEL); }
         else if (left <= 0) { clearInterval(tick); resolve(); }
@@ -321,6 +325,7 @@
   // Waits on an approval card; false when the viewer pressed Decline.
   async function decide(j, id, ms, doing) {
     const by = await waitForApproval(ms, id);
+    state.toast = null;
     if (by === "declined") {
       update(j, { ask: null, busy: false, done: true, text: "Declined by you. Nothing was sent" });
       await wait(1800, id);
@@ -347,11 +352,11 @@
 
   const FEATURES = [
     {
-      title: "Routing to roles", hue: 30,
-      text: "Describe the job in plain words. Cloudflare's Clef Flash model picks the role that fits in about 0.3 seconds. Each role has its own instructions, skills, tools and model.",
+      title: "The right agent for each job", hue: 30,
+      text: "Describe the job in plain words and powerhouse picks who does it, in under a second. Each role has its own instructions, skills and tools.",
       async run(id) {
         await type("Summarize this week's Cloudflare Agents SDK releases for the team", id);
-        const a = job("routing", "Clef is picking a role", { busy: true, meta: "Clef Flash" });
+        const a = job("routing", "Clef is picking a role", { busy: true, meta: "Clef-Flash" });
         const first = background(async () => {
           await wait(1500, id);
           update(a, { role: "researcher", text: "Reading 6 release notes", meta: "Claude Opus 5.5" });
@@ -359,7 +364,7 @@
           update(a, { busy: false, done: true, text: "Done. Summary ready", meta: "~$0.04 · 0:41" });
         });
         await type("Draft replies to this morning's clinic emails", id);
-        const b = job("routing", "Clef is picking a role", { busy: true, meta: "Clef Flash" });
+        const b = job("routing", "Clef is picking a role", { busy: true, meta: "Clef-Flash" });
         await wait(1500, id);
         update(b, { role: "comms", text: "Drafting 3 replies", meta: "Claude Sonnet 5.5" });
         await first;
@@ -369,14 +374,16 @@
       },
     },
     {
-      title: "Approval before anything leaves", hue: 160,
-      text: "Email, writes to connected accounts and risky browser actions wait for a yes. Every approval records who gave it.",
+      title: "Asks before it changes anything", hue: 160,
+      text: "Emails, changes to connected accounts and risky browser actions wait for a yes. You can get a notification, even with the tab closed.",
       async run(id) {
         const m = job("marketer", "Outlining the launch post", { busy: true });
         await type("Email the SDK summary to team@example.com", id);
         const j = job("comms", "Drafting the email", { busy: true });
         await wait(1800, id);
         update(j, { busy: false, text: "Email team@example.com?", ask: "Approve" });
+        state.toast = { title: "Communications needs you", body: "Send the SDK summary to team@example.com?" };
+        render();
         const sent = await decide(j, id, 4200, "Sending");
         if (sent) {
           await wait(1200, id);
@@ -389,7 +396,7 @@
     },
     {
       title: "Schedules", hue: 60,
-      text: "Put recurring work on a schedule in your team's time zone. Scheduled runs pause themselves if the daily budget is reached.",
+      text: "Put recurring work on a schedule in your team’s time zone. Scheduled runs pause themselves if the daily budget is reached.",
       async run(id) {
         state.placeholder = "Scheduled: every Monday at 9:00";
         renderPrompt();
@@ -408,7 +415,7 @@
     },
     {
       title: "Connected accounts", hue: 220,
-      text: "Connect Linear, Notion, Atlassian or Sentry once, then choose which roles may use them. Reads run on their own; writes ask first.",
+      text: "Connect GitHub, Linear, Notion, Atlassian or Sentry once, then choose which roles may use them. Reads run on their own; writes ask first.",
       async run(id) {
         await type("Triage this week's new Linear issues", id);
         const j = job("triage", "Reading 14 issues in Linear", { busy: true, meta: "Linear" });
@@ -441,65 +448,39 @@
       },
     },
     {
-      title: "Notifications", hue: 300,
-      text: "Turn on notifications and powerhouse tells you when a job needs you, even with the tab closed.",
+      title: "From Claude, ChatGPT or Cursor", hue: 300,
+      text: "Start jobs and read their results from the AI app you already use. Approvals still happen in powerhouse.",
       async run(id) {
-        await type("Draft the launch post, and ask me before it goes to the blog", id);
-        const j = job("marketer", "Writing the launch post", { busy: true });
-        await wait(2200, id);
-        update(j, { busy: false, text: "Publish the launch post?", ask: "Approve" });
-        state.toast = { title: "Product marketer needs you", body: "Publish \"Brightbook speaks French\" to the blog?" };
-        render();
-        const ok = await decide(j, id, 4600, "Publishing");
-        state.toast = null;
-        render();
-        if (!ok) return;
-        await wait(1000, id);
-        update(j, { busy: false, done: true, text: "Published to the blog", meta: "~$0.07" });
-        await wait(1600, id);
+        state.placeholder = "Sent from Claude: draft the launch post for the French version";
+        renderPrompt();
+        await wait(1100, id);
+        const a = job("routing", "Clef is picking a role", { busy: true, meta: "Clef-Flash" });
+        await wait(1300, id);
+        update(a, { role: "marketer", text: "Writing the launch post", meta: "Claude Opus 5.5" });
+        await wait(3000, id);
+        update(a, { busy: false, done: true, text: "Done. Claude can read the draft", meta: "~$0.05" });
+        await wait(2000, id);
+        state.placeholder = null;
+        renderPrompt();
       },
     },
     {
-      title: "Your models, through AI Gateway", hue: 270,
-      text: "Jobs run on Claude or GPT through your own AI Gateway, with your keys, logs and spend limits, or on open models with Workers AI. Clef handles the fast decisions.",
+      title: "Claude, GPT or open models", hue: 270,
+      text: "Choose the AI for your whole team or for each role. Claude and GPT run on your own Cloudflare gateway, with your keys, logs and spend limits.",
       async run(id) {
         await type("Write a short release note for the French update", id);
-        const a = job("routing", "Clef is picking a role", { busy: true, meta: "Clef Flash" });
+        const a = job("routing", "Clef is picking a role", { busy: true, meta: "Clef-Flash" });
         await wait(1300, id);
         update(a, { role: "marketer", text: "Writing the release note", meta: "Claude Opus 5.5 · AI Gateway" });
         await type("Tidy up the FAQ wording", id);
-        const b = job("routing", "Clef is picking a role", { busy: true, meta: "Clef Flash" });
+        const b = job("routing", "Clef is picking a role", { busy: true, meta: "Clef-Flash" });
         await wait(1300, id);
-        update(b, { role: "generalist", text: "Editing 12 answers", meta: "Kimi K2.7 · Workers AI" });
+        update(b, { role: "generalist", text: "Editing 12 answers", meta: "DeepSeek V4.1 Flash · Workers AI" });
         await wait(2600, id);
         update(b, { busy: false, done: true, text: "Done. 12 answers tightened", meta: "Workers AI · ~$0.01" });
         await wait(1200, id);
         update(a, { busy: false, done: true, text: "Done. Release note drafted", meta: "AI Gateway · ~$0.05" });
         await wait(1600, id);
-      },
-    },
-    {
-      title: "A whole team at once", hue: 245,
-      text: "Up to ten jobs run at the same time. Only people you allow can sign in, through Cloudflare Access, and admins decide what each role may do.",
-      async run(id) {
-        state.jobs = [];
-        render();
-        const a = job("researcher", "Comparing three booking tools", { busy: true });
-        await wait(600, id);
-        const b = job("comms", "Replying to 3 clinic emails", { busy: true });
-        await wait(600, id);
-        const c = job("ops", "Checking last night's error reports", { busy: true, meta: "Sentry" });
-        await wait(2400, id);
-        update(c, { busy: false, done: true, text: "Done. Nothing new since Friday", meta: "Sentry · ~$0.01" });
-        await wait(1000, id);
-        update(b, { busy: false, text: "Send 3 replies?", ask: "Approve" });
-        if (await decide(b, id, 3600, "Sending")) {
-          await wait(900, id);
-          update(b, { busy: false, done: true, text: "Sent 3 replies", meta: "~$0.02" });
-        }
-        await wait(1000, id);
-        update(a, { busy: false, done: true, text: "Done. Comparison ready", meta: "~$0.05" });
-        await wait(1800, id);
       },
     },
   ];
@@ -509,7 +490,7 @@
   const list = $("features");
   FEATURES.forEach((f, i) => {
     const bar = el("span", { class: "bar", "aria-hidden": "true" }, el("i"));
-    const btn = el("button", { type: "button", "aria-expanded": "false", onclick: () => start(i) }, el("span", { class: "dot" }), el("span", { style: "flex: 1" }, f.title), bar);
+    const btn = el("button", { type: "button", "aria-expanded": "false", onclick: () => pick(i) }, el("span", { class: "dot" }), el("span", { style: "flex: 1" }, f.title), bar);
     const li = el("li", { class: "feature", style: `--hue: oklch(0.72 0.15 ${f.hue})` }, btn, el("p", { hidden: true }, f.text));
     list.append(li);
   });
@@ -541,19 +522,34 @@
   }
 
   // A simple progress bar for the active feature, by time in the chapter.
-  let chapterStart = 0, pausedAt = 0, pausedTotal = 0;
+  let elapsed = 0;
   const EXPECTED = 14000;
+  let lastTick = performance.now();
   (function progress() {
+    const now = performance.now();
+    if (!paused && !away) elapsed += now - lastTick;
+    lastTick = now;
     const li = list.children[current];
-    if (li) {
-      const elapsed = (paused ? pausedAt : performance.now()) - chapterStart - pausedTotal;
-      li.querySelector(".bar i").style.width = Math.min(100, (elapsed / EXPECTED) * 100) + "%";
-    }
+    if (li) li.querySelector(".bar i").style.width = Math.min(100, (elapsed / EXPECTED) * 100) + "%";
     requestAnimationFrame(progress);
   })();
 
-  // The demo plays this many chapters, then offers to play again.
-  const MAX_CHAPTERS = 10;
+  const stage = $("stage");
+  new IntersectionObserver(([entry]) => {
+    away = !entry.isIntersecting;
+    $("toast-slot").hidden = away;
+    orb && orb.setVisible(!away);
+  }).observe(stage);
+
+  // On phones the list sits below the demo, so bring the demo back into view.
+  function pick(i) {
+    const r = stage.getBoundingClientRect();
+    if (r.top < 0 || r.top > innerHeight / 2) stage.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+    start(i);
+  }
+
+  // The demo plays every chapter once, then offers to play again.
+  const MAX_CHAPTERS = FEATURES.length;
   let finished = false;
   const control = $("pause");
   const showControl = () => { control.textContent = finished ? "Play again" : paused ? "Play demo" : "Pause demo"; };
@@ -569,7 +565,7 @@
     render();
     for (let i = from, played = 1; ; i = (i + 1) % FEATURES.length, played++) {
       markFeature(i);
-      chapterStart = performance.now(); pausedTotal = 0; if (paused) pausedAt = chapterStart;
+      elapsed = 0;
       try {
         await FEATURES[i].run(id);
         await wait(400, id);
@@ -596,9 +592,33 @@
       return;
     }
     paused = !paused;
-    if (paused) pausedAt = performance.now(); else pausedTotal += performance.now() - pausedAt;
     showControl();
   });
+
+  // --------------------------------------------------------- setup prompt
+  // Both buttons copy the text shown in the last section, so there is one
+  // copy of it. If the browser refuses, show and select it there instead.
+  const promptText = document.getElementById("agent-prompt");
+  const copyStatus = document.getElementById("copy-status");
+  for (const b of document.querySelectorAll("[data-copy-prompt]")) {
+    const label = b.textContent;
+    let timer;
+    b.addEventListener("click", async () => {
+      clearTimeout(timer);
+      copyStatus.textContent = "";
+      try {
+        await navigator.clipboard.writeText(promptText.textContent.trim());
+        b.textContent = "Copied";
+        copyStatus.textContent = "Setup prompt copied. Paste it into your coding agent.";
+      } catch {
+        promptText.scrollIntoView({ block: "center", behavior: reduced ? "auto" : "smooth" });
+        getSelection().selectAllChildren(promptText);
+        b.textContent = "Selected, now copy it";
+        copyStatus.textContent = "Could not copy. The setup prompt is selected, so you can copy it yourself.";
+      }
+      timer = setTimeout(() => { b.textContent = label; }, 2500);
+    });
+  }
 
   applyTheme();
   render();

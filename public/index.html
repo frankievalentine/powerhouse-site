@@ -3,14 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>powerhouse</title>
-<meta name="description" content="Your team's own fleet of AI agents, self-hosted on Cloudflare.">
+<title>powerhouse: your team's own fleet of AI agents</title>
+<meta name="description" content="Describe a job and powerhouse gives it to the right AI agent. It asks before it sends an email or changes your accounts, and it runs in your own Cloudflare account. Free and open source.">
 <meta name="color-scheme" content="light dark">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="powerhouse">
 <meta property="og:title" content="powerhouse: your team's own fleet of AI agents">
-<meta property="og:description" content="Describe a job and powerhouse sends it to the right role. Anything that leaves waits for your approval. It all runs on a Cloudflare Worker.">
-<!-- Absolute URL: update when the site moves to its own domain. -->
+<meta property="og:description" content="Describe a job and powerhouse gives it to the right agent. It asks before it sends an email or changes your accounts, and it runs in your own Cloudflare account.">
+<!-- Absolute URLs: update these three when the site moves to its own domain. -->
+<link rel="canonical" href="https://usepowerhouse.pages.dev/">
+<meta property="og:url" content="https://usepowerhouse.pages.dev/">
 <meta property="og:image" content="https://usepowerhouse.pages.dev/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -32,7 +34,6 @@
   <header class="top wrap">
     <span class="word">powerhouse</span>
     <span class="spacer"></span>
-    <!-- In the header on phones and tablets; fixed to the bottom-right corner on desktop (styles.css). -->
     <div class="theme" role="radiogroup" aria-label="Theme">
       <button type="button" role="radio" data-theme-choice="system" aria-checked="true" aria-label="System theme" title="System"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button>
       <button type="button" role="radio" data-theme-choice="light" aria-checked="false" aria-label="Light theme" title="Light"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
@@ -40,35 +41,163 @@
     </div>
   </header>
 
-  <main class="main wrap">
-    <section class="pitch">
-      <h1>Your team's own fleet of AI agents.</h1>
-      <p class="lede">Describe a job and powerhouse sends it to the right role. An agent does the work with real tools and your connected accounts, and anything that leaves powerhouse waits for your approval. It all runs on a Cloudflare Worker.</p>
-      <div class="ctas">
-        <a class="deploy" href="https://deploy.workers.cloudflare.com/?url=https://github.com/frankievalentine/powerhouse"><img src="https://deploy.workers.cloudflare.com/button" alt="Deploy to Cloudflare" height="40"></a>
-        <a class="btn btn-secondary" href="https://github.com/frankievalentine/powerhouse">View on GitHub</a>
+  <main>
+    <div class="main wrap">
+      <section class="pitch">
+        <h1>Your team’s own fleet of AI agents.</h1>
+        <p class="lede">Describe a job and powerhouse gives it to the right agent. It works with real tools and your connected accounts, and asks before it sends an email or changes anything. It runs in your own Cloudflare account.</p>
+        <div class="ctas">
+          <a class="deploy" href="https://deploy.workers.cloudflare.com/?url=https://github.com/frankievalentine/powerhouse"><img src="https://deploy.workers.cloudflare.com/button" alt="Deploy to Cloudflare" width="183" height="40"></a>
+          <a class="btn btn-secondary" href="https://github.com/frankievalentine/powerhouse">View on GitHub</a>
+        </div>
+        <p class="oss">Using a coding agent? <button type="button" class="copy-link" data-copy-prompt>Copy the setup prompt</button></p>
+      </section>
+
+      <section class="stage" id="stage" aria-label="powerhouse, running an example">
+        <div class="orb" id="orb" aria-hidden="true"></div>
+        <p class="status" id="status" aria-live="polite"></p>
+        <div class="app">
+          <div class="composer">
+            <div class="text" id="prompt" data-empty>What needs doing?</div>
+            <span class="send" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></span>
+          </div>
+          <ul class="pills" id="pills"></ul>
+        </div>
+      </section>
+
+      <section class="tour" aria-label="Features">
+        <div class="demo-controls">
+          <button type="button" id="pause">Pause demo</button>
+          <span id="demo-note">An example run. Pick a feature to see it.</span>
+        </div>
+        <ul class="features" id="features"></ul>
+      </section>
+    </div>
+
+    <section class="band wrap" aria-labelledby="control-title">
+      <h2 id="control-title">You decide what each agent does</h2>
+      <div class="pair">
+        <figure>
+          <div class="shot shot-card">
+          <img class="for-light" src="/approval-light.webp" width="398" height="287" loading="lazy" alt="A job in powerhouse asking to send an email. It shows the recipient, the subject and the full message above Approve and Decline buttons.">
+          <img class="for-dark" src="/approval-dark.webp" width="398" height="287" loading="lazy" alt="A job in powerhouse asking to send an email. It shows the recipient, the subject and the full message above Approve and Decline buttons.">
+        </div>
+          <figcaption><h3>Read it before it goes out</h3><p>Emails and changes to your connected accounts stop here first. You see exactly what will be sent, and who approved it stays on record.</p></figcaption>
+        </figure>
+        <figure>
+          <div class="shot">
+          <img class="for-light" src="/role-light.webp" width="460" height="616" loading="lazy" alt="The editor for the Support replies role, with its name, purpose, color, plain-text instructions and model.">
+          <img class="for-dark" src="/role-dark.webp" width="460" height="616" loading="lazy" alt="The editor for the Support replies role, with its name, purpose, color, plain-text instructions and model.">
+        </div>
+          <figcaption><h3>Roles written in plain words</h3><p>Each role has its own instructions, tools and model. Change them whenever you learn what works better.</p></figcaption>
+        </figure>
       </div>
-      <p class="oss">Open source, MIT licensed</p>
-      <ul class="features" id="features"></ul>
-      <div class="demo-controls">
-        <button type="button" id="pause">Pause demo</button>
-        <span id="demo-note">An example run. Click a feature to jump to it.</span>
+      <figure class="roster">
+        <figcaption><h3>Sixteen roles to start from</h3><p>Pick the ones your team needs, change them, or write your own. They can read PDF, Word and Excel files, look things up in your team’s memory, and use 32 built-in skills such as copywriting and contract review.</p></figcaption>
+        <ul>
+            <li style="--h: 265"><b>Generalist</b><p>Answers questions and takes jobs no other role fits.</p></li>
+            <li style="--h: 30"><b>Researcher</b><p>Researches topics on the web and cites its sources.</p></li>
+            <li style="--h: 150"><b>Communications</b><p>Drafts and sends emails, once you approve them.</p></li>
+            <li style="--h: 130"><b>Support replies</b><p>Answers customer questions by email.</p></li>
+            <li style="--h: 15"><b>Competitor watcher</b><p>Reports what competitors ship, announce and charge.</p></li>
+            <li style="--h: 340"><b>Price watcher</b><p>Checks product pages for prices and availability.</p></li>
+            <li style="--h: 175"><b>Lead researcher</b><p>Builds short company profiles and finds who to contact.</p></li>
+            <li style="--h: 160"><b>Outbound sales</b><p>Researches prospects and writes personal cold emails.</p></li>
+            <li style="--h: 95"><b>Product manager</b><p>Writes product plans, updates and research summaries.</p></li>
+            <li style="--h: 320"><b>Product marketer</b><p>Plans launches and writes marketing copy.</p></li>
+            <li style="--h: 45"><b>SEO and content writer</b><p>Plans, writes and audits pages and posts.</p></li>
+            <li style="--h: 200"><b>Site QA tester</b><p>Checks a website’s pages, links and layout.</p></li>
+            <li style="--h: 290"><b>Meeting prep</b><p>Writes a one-page brief before a call.</p></li>
+            <li style="--h: 250"><b>Contract reviewer</b><p>Flags risky clauses and suggests changes.</p></li>
+            <li style="--h: 230"><b>Docs expert</b><p>Answers only from your own documentation.</p></li>
+            <li style="--h: 55"><b>Changelog digest</b><p>Sums up release notes into what matters.</p></li>
+        </ul>
+      </figure>
+    </section>
+
+    <section class="band wrap" aria-labelledby="need-title">
+      <h2 id="need-title">What you need to run it</h2>
+      <p class="sub">powerhouse itself is free. You pay Cloudflare and your AI provider for what you use, and every job shows its estimated cost.</p>
+      <ul class="needs">
+        <li><h3>Cloudflare account</h3><p class="cost">Free to start</p><p>The browser tool, most open models and email to any address need Cloudflare’s Workers Paid plan, from $5 a month.</p></li>
+        <li><h3>Cloudflare Zero Trust</h3><p class="cost">Free for 50 people</p><p>This handles sign-in, and you turn it on once. Cloudflare asks for a payment method, even on the free plan.</p></li>
+        <li><h3>AI provider</h3><p class="cost">Pay as you go</p><p>Use an Anthropic or OpenAI API key, or Cloudflare credits. You can also start with open models and add these later.</p></li>
+        <li><h3>GitHub account</h3><p class="cost">Free</p><p>Your copy of powerhouse is kept there, and updates can arrive as pull requests.</p></li>
+      </ul>
+      <p class="after">Want agents to send email? Add a domain you own after setup.</p>
+    </section>
+
+    <section class="band wrap" aria-labelledby="data-title">
+      <h2 id="data-title">Where your data lives</h2>
+      <p class="sub">powerhouse is an app you install in your own Cloudflare account. Your team’s work is kept there. <a href="https://github.com/frankievalentine/powerhouse#security">Read how security works</a></p>
+      <div class="flow">
+        <div class="stored">
+          <h3>Stored in your Cloudflare account</h3>
+          <ul>
+            <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h4"/></svg><div><b>Jobs and files</b><p>Every conversation, result and attachment.</p></div></li>
+            <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v17l-6-4-6 4z"/></svg><div><b>Team memory</b><p>The notes your team has approved.</p></div></li>
+            <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l3 3"/></svg><div><b>AI keys</b><p>powerhouse never sees them.</p></div></li>
+            <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1-4 4-5.5 7.5-5.5s6.5 1.5 7.5 5.5"/></svg><div><b>Sign-in</b><p>Only the email addresses you list.</p></div></li>
+          </ul>
+        </div>
+        <p class="gate">When a job runs<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></p>
+        <div class="shared">
+          <h3>Shared only as needed</h3>
+          <ul>
+            <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.2 6.3 6.3 2.2-6.3 2.2L12 20.5l-2.2-6.3L3.5 12l6.3-2.2z"/></svg><div><b>Your AI provider</b><p>Gets the text of the job.</p></div></li>
+            <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/></svg><div><b>Connected accounts</b><p>Only the ones that role may use.</p></div></li>
+            <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/></svg><div><b>The web</b><p>Only pages the agent searches or opens.</p></div></li>
+          </ul>
+        </div>
       </div>
     </section>
 
-    <section class="stage" aria-label="powerhouse, running an example">
-      <div class="orb" id="orb" aria-hidden="true"></div>
-      <p class="status" id="status" aria-live="polite"></p>
-      <div class="app">
-        <div class="composer">
-          <div class="text" id="prompt" data-empty>What needs doing?</div>
-          <span class="send" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></span>
+    <section class="band wrap" aria-labelledby="start-title">
+      <h2 id="start-title">From deploy to your first job</h2>
+      <p class="sub">The Deploy button copies powerhouse to your GitHub account and puts it online. The rest happens in your browser.</p>
+      <ol class="start">
+        <li>
+          <div class="shot">
+            <img class="for-light" src="/setup-light.webp" width="400" height="560" loading="lazy" alt="The Finish setup page. The Cloudflare account is connected, and the second step asks who can sign in.">
+            <img class="for-dark" src="/setup-dark.webp" width="400" height="560" loading="lazy" alt="The Finish setup page. The Cloudflare account is connected, and the second step asks who can sign in.">
+          </div>
+          <div class="start-text"><h3><span aria-hidden="true">1</span>Finish setup</h3><p>Open your new address and connect your Cloudflare account. Then choose who can sign in and how you pay for AI.</p></div>
+        </li>
+        <li>
+          <div class="shot">
+            <img class="for-light" src="/team-light.webp" width="400" height="560" loading="lazy" alt="The Pick your team page, a list of roles with several of them checked.">
+            <img class="for-dark" src="/team-dark.webp" width="400" height="560" loading="lazy" alt="The Pick your team page, a list of roles with several of them checked.">
+          </div>
+          <div class="start-text"><h3><span aria-hidden="true">2</span>Pick your team</h3><p>Choose from the sixteen roles. You can add, edit or remove them at any time.</p></div>
+        </li>
+        <li>
+          <div class="shot">
+            <img class="for-light" src="/job-light.webp" width="400" height="560" loading="lazy" alt="The powerhouse main page with a job typed in: Compare our pricing page with our top three competitors.">
+            <img class="for-dark" src="/job-dark.webp" width="400" height="560" loading="lazy" alt="The powerhouse main page with a job typed in: Compare our pricing page with our top three competitors.">
+          </div>
+          <div class="start-text"><h3><span aria-hidden="true">3</span>Send your first job</h3><p>Say what you need in plain words, and powerhouse hands it to the role that fits best.</p></div>
+        </li>
+      </ol>
+      <div class="agent" id="agent">
+        <div class="agent-text"><h3>Or have a coding agent do it</h3><p>Paste this into Claude Code, Codex, Cursor or another agent that can run commands on your computer. It asks before each step that needs you.</p></div>
+        <div class="prompt">
+          <p id="agent-prompt">Set up powerhouse in my Cloudflare account. Clone https://github.com/<wbr>frankievalentine/<wbr>powerhouse, then follow the setup instructions in its AGENTS.md. Ask me before running anything, and never ask me to paste an API token or key into the chat.</p>
+          <button type="button" class="btn btn-secondary" data-copy-prompt>Copy prompt</button>
         </div>
-        <ul class="pills" id="pills"></ul>
       </div>
+      <p class="after">Prefer the terminal? <a href="https://github.com/frankievalentine/powerhouse#get-started">Read the setup guide</a></p>
+      <p class="sr-only" role="status" id="copy-status"></p>
     </section>
   </main>
 
+  <footer class="foot wrap">
+    <p>Open source under the MIT license</p>
+    <nav aria-label="Project links">
+      <a href="https://github.com/frankievalentine/powerhouse">GitHub</a>
+      <a href="https://github.com/frankievalentine/powerhouse/releases">Releases</a>
+      <a href="https://github.com/frankievalentine/powerhouse/issues">Report a problem</a>
+    </nav>
+  </footer>
 </div>
 <div id="toast-slot"></div>
 <script src="/main.js" defer></script>
