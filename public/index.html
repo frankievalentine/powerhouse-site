@@ -50,7 +50,7 @@
           <a class="deploy" href="https://deploy.workers.cloudflare.com/?url=https://github.com/frankievalentine/powerhouse"><img src="https://deploy.workers.cloudflare.com/button" alt="Deploy to Cloudflare" width="183" height="40"></a>
           <a class="btn btn-secondary" href="https://github.com/frankievalentine/powerhouse">View on GitHub</a>
         </div>
-        <p class="oss">Using a coding agent? <button type="button" class="copy-link" data-copy-prompt>Copy the setup prompt</button></p>
+        <p class="oss">Using a coding agent? <button type="button" class="copy-link" id="copy-prompt">Copy the setup prompt</button></p>
       </section>
 
       <section class="stage" id="stage" aria-label="powerhouse, running an example">
@@ -178,14 +178,7 @@
           <div class="start-text"><h3><span aria-hidden="true">3</span>Send your first job</h3><p>Say what you need in plain words, and powerhouse hands it to the role that fits best.</p></div>
         </li>
       </ol>
-      <div class="agent" id="agent">
-        <div class="agent-text"><h3>Or have a coding agent do it</h3><p>Paste this into Claude Code, Codex, Cursor or another agent that can run commands on your computer. It asks before each step that needs you.</p></div>
-        <div class="prompt">
-          <p id="agent-prompt">Set up powerhouse in my Cloudflare account. Clone https://github.com/<wbr>frankievalentine/<wbr>powerhouse, then follow the setup instructions in its AGENTS.md. Ask me before running anything, and never ask me to paste an API token or key into the chat.</p>
-          <button type="button" class="btn btn-secondary" data-copy-prompt>Copy prompt</button>
-        </div>
-      </div>
-      <p class="after">Prefer the terminal? <a href="https://github.com/frankievalentine/powerhouse#get-started">Read the setup guide</a></p>
+      <p class="after">Prefer a terminal or a coding agent? <a href="https://github.com/frankievalentine/powerhouse#get-started">Read the setup guide</a></p>
       <p class="sr-only" role="status" id="copy-status"></p>
     </section>
   </main>

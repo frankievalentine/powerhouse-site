@@ -596,29 +596,27 @@
   });
 
   // --------------------------------------------------------- setup prompt
-  // Both buttons copy the text shown in the last section, so there is one
-  // copy of it. If the browser refuses, show and select it there instead.
-  const promptText = document.getElementById("agent-prompt");
+  // For a coding agent that starts without the code; the steps themselves are
+  // in the powerhouse repository's AGENTS.md.
+  const SETUP_PROMPT = "Set up powerhouse in my Cloudflare account. Clone https://github.com/frankievalentine/powerhouse, then follow the setup instructions in its AGENTS.md. Ask me before running anything, and never ask me to paste an API token or key into the chat.";
+  const copyButton = document.getElementById("copy-prompt");
   const copyStatus = document.getElementById("copy-status");
-  for (const b of document.querySelectorAll("[data-copy-prompt]")) {
-    const label = b.textContent;
-    let timer;
-    b.addEventListener("click", async () => {
-      clearTimeout(timer);
-      copyStatus.textContent = "";
-      try {
-        await navigator.clipboard.writeText(promptText.textContent.trim());
-        b.textContent = "Copied";
-        copyStatus.textContent = "Setup prompt copied. Paste it into your coding agent.";
-      } catch {
-        promptText.scrollIntoView({ block: "center", behavior: reduced ? "auto" : "smooth" });
-        getSelection().selectAllChildren(promptText);
-        b.textContent = "Selected, now copy it";
-        copyStatus.textContent = "Could not copy. The setup prompt is selected, so you can copy it yourself.";
-      }
-      timer = setTimeout(() => { b.textContent = label; }, 2500);
-    });
-  }
+  const copyLabel = copyButton.textContent;
+  let copyTimer;
+  copyButton.addEventListener("click", async () => {
+    clearTimeout(copyTimer);
+    copyStatus.textContent = "";
+    try {
+      await navigator.clipboard.writeText(SETUP_PROMPT);
+    } catch {
+      // The browser refused: show the text so it can be copied by hand.
+      window.prompt("Copy this prompt into your coding agent:", SETUP_PROMPT);
+      return;
+    }
+    copyButton.textContent = "Copied";
+    copyStatus.textContent = "Setup prompt copied. Paste it into your coding agent.";
+    copyTimer = setTimeout(() => { copyButton.textContent = copyLabel; }, 2500);
+  });
 
   applyTheme();
   render();

@@ -234,14 +234,8 @@ h1 { margin: 0; font-size: clamp(34px, 4.1vw, 54px); line-height: 1.02; letter-s
 .start-text { display: grid; gap: 6px; }
 .start h3 { display: flex; align-items: center; gap: 10px; }
 .start h3 span { display: grid; place-items: center; width: 24px; height: 24px; flex: none; border-radius: 50%; border: 1px solid var(--muted); color: var(--muted); font-size: 13px; line-height: 1; font-weight: 500; }
+.band .start + .after { margin-top: 32px; }
 
-/* The same setup, done by a coding agent */
-.agent { margin-top: 56px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 32px; align-items: start; scroll-margin-top: 24px; }
-.agent-text { display: grid; gap: 6px; }
-.prompt { display: grid; gap: 18px; justify-items: start; padding: 24px 28px; border-radius: 22px; background: color-mix(in oklab, var(--fg) 6%, var(--bg)); }
-.band .prompt p { margin: 0; color: var(--fg); font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; }
-.prompt .btn { min-width: 124px; justify-content: center; font-family: inherit; color: var(--fg); background: var(--surface); cursor: pointer; }
-.prompt .btn:hover { border-color: var(--fg); }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .copy-link { font: inherit; color: var(--fg); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 0.2em; text-decoration-color: var(--line-strong); }
 .copy-link:hover { text-decoration-color: currentColor; }
@@ -258,8 +252,7 @@ h1 { margin: 0; font-size: clamp(34px, 4.1vw, 54px); line-height: 1.02; letter-s
   .main { grid-template: "pitch" auto "stage" auto "tour" auto / minmax(0, 1fr); gap: 24px; min-height: 0; }
   .band { padding-block: 40px; }
   .pair { grid-template-columns: minmax(0, 1fr); }
-  .start, .agent { grid-template-columns: minmax(0, 1fr); }
-  .agent { gap: 20px; }
+  .start { grid-template-columns: minmax(0, 1fr); }
   .start li { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; align-items: center; }
   .start .shot { height: 340px; }
   .needs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -298,8 +291,6 @@ h1 { margin: 0; font-size: clamp(34px, 4.1vw, 54px); line-height: 1.02; letter-s
   .shared { padding: 36px 18px 22px; }
   .shot { height: 400px; padding: 20px 16px 0; }
   .start { gap: 40px; }
-  .agent { margin-top: 48px; }
-  .prompt { padding: 18px 16px; }
   .start li { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .start .shot { height: 350px; }
   .start .shot img { max-width: 320px; }
